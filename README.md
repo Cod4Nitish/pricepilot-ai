@@ -11,11 +11,8 @@ AI-powered shopping intelligence and real-time price comparison for Indian shopp
 [![CI](https://github.com/Cod4Nitish/pricepilot-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Cod4Nitish/pricepilot-ai/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8?logo=pwa&logoColor=white)
-![Powered by TinyFish](https://img.shields.io/badge/Powered%20by-TinyFish-4af0c4)
-![License](https://img.shields.io/badge/license-MIT-blue)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **[Live demo](https://pricepilot-ai-sigma.vercel.app)** &nbsp;|&nbsp; **[API docs](docs/API.md)** &nbsp;|&nbsp; **[Architecture](docs/ARCHITECTURE.md)** &nbsp;|&nbsp; **[Deploy](docs/DEPLOYMENT.md)**
 
@@ -28,11 +25,6 @@ AI-powered shopping intelligence and real-time price comparison for Indian shopp
 Comparing prices in India means opening five tabs, squinting at EMI numbers, and wondering whether the "256GB" listing is really the same phone. PricePilot sends **real browser agents** to the retailers for you, checks that every listing is the **exact same product**, and shows you only prices it actually read from the page, each with a visible **verification level**.
 
 > **The rule we never break:** no fabricated prices, no invented history, no fake deals. If a store can't be read, PricePilot says so.
-
-![Spend less](https://img.shields.io/badge/Spend%20less-TrueCost-13A579?style=for-the-badge)
-![Decide better](https://img.shields.io/badge/Decide%20better-Verified%20evidence-365CF5?style=for-the-badge)
-![Research cost](https://img.shields.io/badge/AI%20research%20cost-metered-1B2540?style=for-the-badge)
-![India first](https://img.shields.io/badge/India-INR%20%C2%B7%20Indian%20retailers-FF9933?style=for-the-badge)
 
 ## Screenshots
 
@@ -90,10 +82,7 @@ xychart-beta
     bar [0, 0, 0]
 ```
 
-| | Paid agent runs | Agent steps | Calculated cost | Time per query |
-|---|:---:|:---:|:---:|:---:|
-| 🔴 Before (legacy routing) | 6 | 43 | **$0.688** | 110–177 s |
-| 🟢 After (adaptive routing) | 0 | 0 | **$0.00** | 11–21 s |
+Legacy routing: 6 paid agent runs, 43 steps, **$0.688**, 110–177 s per query. Adaptive routing: 0 runs, **$0.00**, 11–21 s. Full table and caveats (including a laptop price bug found during this test): [Measured A/B](#measured-ab-same-3-queries-real-tinyfish-localhost-2026-11-01).
 
 Live recommendation results after the discovery fixes: **"Best phone under 50K" → 5 verified in-budget phones** (₹39,999–₹48,499), **"Best gaming phone under ₹30K" → 3** (₹26,499–₹29,449), both with **0 paid agent runs**. One sample per query; retailer results vary between runs.
 
@@ -234,8 +223,11 @@ Open http://localhost:3000. `GET /api/health` shows which integrations are confi
 | `NEXT_PUBLIC_SUPABASE_URL` | client | Supabase URL for browser auth |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client | Public anon key (protected by RLS) |
 | `CRON_SECRET` | server | Authorises scheduled refresh calls |
+| `PP_KEY_SECRET` | server | Encrypts a user's personal TinyFish key cookie (Settings > TinyFish connection). Not in `.env.example` |
+| `PP_*` budgets | server | Optional agent cost limits, see [Cost-aware adaptive agent routing](#cost-aware-adaptive-agent-routing-srclibsearchts-srclibtinyfishts-srclibcost) |
 
 Never commit real values. `.env*` files are gitignored.
+<!-- TODO: consider adding PP_KEY_SECRET to .env.example. -->
 
 ## Supabase setup
 
@@ -275,6 +267,19 @@ See [SECURITY.md](SECURITY.md).
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Unit tests (vitest) |
 | `npm run icons` | Regenerate PWA icons |
+
+## Project structure
+
+```
+src/
+  app/                 Next.js pages (shop, search, discover, basket, assistant, saved, watchlist, history, settings)
+  app/api/             route handlers (search, shop, basket, assistant, cost, health, cron/refresh, ...)
+  lib/                 search pipeline, TinyFish client, extract/match, cost meter, receipts, saved (IndexedDB)
+  lib/engine/          e-commerce engine: TrueCost, discounts, ranking, orchestrator
+  lib/shop/            category rules (smartphone, laptop, headphones, TV), discovery, decision
+supabase/migrations/   database schema
+docs/                  API, architecture, deployment, screenshots
+```
 
 ## Limitations
 
